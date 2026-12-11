@@ -1,0 +1,26 @@
+name: Tagebuch pruefen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Sieben Tagesdateien und drei Fragen pruefen
+        run: |
+          fehler=0
+          for tag in 1 2 3 4 5 6 7; do
+            datei="tag$tag.md"
+            if [ ! -f "$datei" ]; then echo "$datei fehlt"; fehler=1; continue; fi
+            for frage in "Was habe ich gelernt?" "Welches Problem hatte ich?" "Wie habe ich es gelöst?"; do
+              grep -qF "## $frage" "$datei" || { echo "$datei: Abschnitt fehlt: $frage"; fehler=1; }
+            done
+          done
+          exit $fehler
